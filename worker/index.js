@@ -37,29 +37,29 @@ function errorPage(title, message, status = 400) {
 }
 
 function injectedScript() {
-  return "<script>\\n(() => {\\n" +
-    "  document.addEventListener('click', event => {\\n" +
-    "    const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;\\n" +
-    "    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;\\n" +
-    "    let destination;\\n" +
-    "    try { destination = new URL(link.href, document.baseURI); } catch (_) { return; }\\n" +
-    "    if (!['http:', 'https:'].includes(destination.protocol)) return;\\n" +
-    "    event.preventDefault();\\n" +
-    "    const next = new URL(window.location.href);\\n" +
-    "    next.searchParams.set('url', destination.href);\\n" +
-    "    window.location.href = next.toString();\\n" +
-    "  }, true);\\n" +
-    "  document.addEventListener('submit', event => {\\n" +
-    "    const form = event.target;\\n" +
-    "    if (!(form instanceof HTMLFormElement) || (form.method || 'get').toLowerCase() !== 'get') return;\\n" +
-    "    event.preventDefault();\\n" +
-    "    const destination = new URL(form.action || document.baseURI, document.baseURI);\\n" +
-    "    for (const [key, value] of new FormData(form).entries()) { if (typeof value === 'string') destination.searchParams.append(key, value); }\\n" +
-    "    const next = new URL(window.location.href);\\n" +
-    "    next.searchParams.set('url', destination.href);\\n" +
-    "    window.location.href = next.toString();\\n" +
-    "  }, true);\\n" +
-    "})();\\n</script>";
+  return "<script>\n(() => {\n" +
+    "  document.addEventListener('click', event => {\n" +
+    "    const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;\n" +
+    "    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;\n" +
+    "    let destination;\n" +
+    "    try { destination = new URL(link.href, document.baseURI); } catch (_) { return; }\n" +
+    "    if (!['http:', 'https:'].includes(destination.protocol)) return;\n" +
+    "    event.preventDefault();\n" +
+    "    const next = new URL(window.location.href);\n" +
+    "    next.searchParams.set('url', destination.href);\n" +
+    "    window.location.href = next.toString();\n" +
+    "  }, true);\n" +
+    "  document.addEventListener('submit', event => {\n" +
+    "    const form = event.target;\n" +
+    "    if (!(form instanceof HTMLFormElement) || (form.method || 'get').toLowerCase() !== 'get') return;\n" +
+    "    event.preventDefault();\n" +
+    "    const destination = new URL(form.action || document.baseURI, document.baseURI);\n" +
+    "    for (const [key, value] of new FormData(form).entries()) { if (typeof value === 'string') destination.searchParams.append(key, value); }\n" +
+    "    const next = new URL(window.location.href);\n" +
+    "    next.searchParams.set('url', destination.href);\n" +
+    "    window.location.href = next.toString();\n" +
+    "  }, true);\n" +
+    "})();\n</script>";
 }
 
 function rewriteHtml(html, targetUrl) {
