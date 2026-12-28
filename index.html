@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b16">
+<title>FLUX — Browse freely</title>
+<style>
+:root{color-scheme:dark;--bg:#090b16;--panel:#111629;--line:#252d48;--muted:#a3abc2;--text:#f6f7ff;--a:#8b5cf6;--b:#22d3ee}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#252055 0,transparent 42%),radial-gradient(ellipse at 90% 15%,#10334a 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+.shell{width:min(1100px,calc(100% - 36px));margin:auto;min-height:100vh;display:flex;flex-direction:column}
+header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+.logo{font-size:25px;font-weight:850;letter-spacing:5px;background:linear-gradient(100deg,#b39aff,#5ee7f7);color:transparent;background-clip:text}
+.tag{color:var(--muted);font-size:12px;letter-spacing:1.5px}
+main{flex:1;display:grid;place-items:center;padding:48px 0}
+.hero{width:min(820px,100%);text-align:center}.orb{width:74px;height:74px;border-radius:24px;margin:0 auto 24px;display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#22d3ee);box-shadow:0 12px 55px #6944d455;font-size:36px;font-weight:800}
+h1{font-size:clamp(38px,7vw,66px);line-height:1.04;margin:0 0 14px;letter-spacing:-2.5px}.gradient{background:linear-gradient(90deg,#bda9ff,#68e9ef);color:transparent;background-clip:text}
+.sub{color:var(--muted);font-size:16px;margin:0 auto 30px;max-width:550px}
+.panel{border:1px solid var(--line);background:#111629d9;backdrop-filter:blur(20px);border-radius:20px;padding:10px;box-shadow:0 20px 80px #0006}
+.address{display:flex;gap:10px}.address input{min-width:0;flex:1;background:#090e1e;border:1px solid #2b3554;border-radius:13px;color:var(--text);font:inherit;padding:17px 18px;outline:none}.address input:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf622}
+button{cursor:pointer;border:0;border-radius:13px;font:700 14px inherit;color:white;background:linear-gradient(110deg,#8555ee,#477be9);padding:0 24px;min-width:94px}button:disabled{opacity:.4;cursor:not-allowed}
+.worker{display:flex;gap:8px;align-items:center;margin:14px 4px 0;text-align:left;color:var(--muted);font-size:12px}.worker input{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px solid #303954;color:#cbd3e9;padding:6px;outline:none;font:inherit}
+.shortcuts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px}.shortcut{background:#111629aa;color:#c8cde0;border:1px solid var(--line);border-radius:999px;padding:9px 15px;min-width:0}
+.browser{width:100%;display:none;text-align:left}.toolbar{display:flex;gap:8px;align-items:center;background:#111629;border:1px solid var(--line);border-radius:15px;padding:9px;margin-bottom:12px}.tool{min-width:40px;height:40px;padding:0;background:#202944;border:1px solid #303b5d}.bar{flex:1;min-width:0;display:flex;gap:8px}.bar input{width:100%;min-width:0;background:#080d1b;border:1px solid #2b3554;border-radius:10px;color:var(--text);padding:10px 12px;font:inherit}.bar button{min-width:48px}
+.viewport{height:min(68vh,720px);min-height:390px;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#fff;position:relative}.viewport iframe{width:100%;height:100%;border:0;background:white}.status{color:var(--muted);font-size:12px;padding:10px 4px}
+.msg{color:#ffca8a;margin:14px 4px 0;text-align:left;font-size:13px;min-height:22px}
+footer{padding:22px 0;color:#68728d;text-align:center;font-size:12px;border-top:1px solid #ffffff12}
+[hidden]{display:none!important}
+@media(max-width:600px){.shell{width:calc(100% - 22px)}header{height:65px}.tag{display:none}.address{flex-direction:column}.address button{height:48px}.worker{flex-wrap:wrap}.worker input{flex-basis:100%}.viewport{min-height:350px;height:65vh}.toolbar{gap:5px;padding:6px}.tool{min-width:34px;height:36px}.bar button{min-width:40px;padding:0 10px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div class="logo">FLUX</div><div class="tag">A SMALL WINDOW TO THE WEB</div></header>
+<main>
+<section class="hero" id="home">
+<div class="orb">F</div><h1>Move through the web<br><span class="gradient">your way.</span></h1>
+<p class="sub">A clean, browser-style interface. Enter a web address or search the web to get started.</p>
+<div class="panel">
+<form class="address" id="homeForm"><input id="homeAddress" placeholder="Enter a URL or search term…" autocomplete="off" required><button>Browse ↗</button></form>
+<label class="worker">WORKER ENDPOINT <input id="workerUrl" placeholder="Paste your deployed Worker URL here"></label>
+</div>
+<div class="shortcuts">
+<button class="shortcut" data-url="https://example.com/">Example</button>
+<button class="shortcut" data-url="https://www.wikipedia.org/">Wikipedia</button>
+<button class="shortcut" data-url="https://developer.mozilla.org/">MDN</button>
+</div>
+<p class="msg" id="homeMessage" role="status"></p>
+</section>
+<section class="browser" id="browser">
+<div class="toolbar">
+<button class="tool" id="back" title="Back">←</button><button class="tool" id="forward" title="Forward">→</button><button class="tool" id="reload" title="Reload">↻</button>
+<form class="bar" id="barForm"><input id="barAddress" aria-label="Address"><button>Go</button></form>
+<button class="tool" id="homeButton" title="Home">⌂</button>
+</div>
+<div class="viewport"><iframe id="view" title="FLUX browsing area" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe></div>
+<div class="status" id="status">Ready</div><p class="msg" id="browserMessage" role="status"></p>
+</section>
+</main>
+<footer>FLUX · Use responsibly and respect website terms and network rules.</footer>
+</div>
+<script src="config.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),home=$("home"),browser=$("browser"),frame=$("view");
+const configured=(window.FLUX_CONFIG&&window.FLUX_CONFIG.workerUrl)||"";
+$("workerUrl").value=configured;
+let history=[],pos=-1;
+function endpoint(){const raw=$("workerUrl").value.trim();if(!raw)throw Error("Add your Cloudflare Worker URL first. See README.md.");const u=new URL(raw);if(u.protocol!=="https:")throw Error("Worker URL must use HTTPS.");return u}
+function normalize(raw){let value=raw.trim();if(!value)return null;if(/^https?:\/\//i.test(value))return new URL(value).href;if(/^[\w-]+(\.[\w-]+)+(:\d+)?([/?#].*)?$/i.test(value))return new URL("https://"+value).href;return "https://www.google.com/search?q="+encodeURIComponent(value)}
+function navigate(target,save=true){try{const t=new URL(target);if(!["https:","http:"].includes(t.protocol))throw Error("Only web addresses are supported.");const proxy=endpoint();proxy.searchParams.set("url",t.href);if(save){history=history.slice(0,pos+1);history.push(t.href);pos++}home.hidden=true;browser.style.display="block";$("barAddress").value=t.href;$("status").textContent="Loading "+t.hostname;frame.src=proxy.href;buttons()}catch(e){$("homeMessage").textContent=e.message;home.hidden=false;browser.style.display="none"}}
+function buttons(){$("back").disabled=pos<=0;$("forward").disabled=pos>=history.length-1}
+$("homeForm").addEventListener("submit",e=>{e.preventDefault();const target=normalize($("homeAddress").value);if(target)navigate(target)});
+$("barForm").addEventListener("submit",e=>{e.preventDefault();const target=normalize($("barAddress").value);if(target)navigate(target)});
+document.querySelectorAll("[data-url]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.url)));
+$("back").onclick=()=>{if(pos>0){pos--;navigate(history[pos],false);buttons()}};
+$("forward").onclick=()=>{if(pos<history.length-1){pos++;navigate(history[pos],false);buttons()}};
+$("reload").onclick=()=>{if(pos>=0)navigate(history[pos],false)};
+$("homeButton").onclick=()=>{frame.src="about:blank";browser.style.display="none";home.hidden=false};
+frame.addEventListener("load",()=>{$("status").textContent="Page loaded · Some sites may not fully support embedded viewing."});
+window.addEventListener("message",e=>{if(e.source!==frame.contentWindow||!e.data||e.data.type!=="flux:navigate")return;try{const t=new URL(e.data.url);$("barAddress").value=t.href;$("status").textContent="Viewing "+t.hostname}catch{}});
+})();
+</script>
+</body></html>
