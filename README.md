@@ -1,34 +1,52 @@
 # FLUX
 
-FLUX is a browser-style web interface with a small Cloudflare Worker backend. GitHub Pages hosts the static interface; the Worker fetches pages for display inside the embedded browser.
+FLUX is a browser-style web interface with a small Cloudflare Worker backend. GitHub Pages hosts the static interface; the Worker fetches pages from domains you explicitly allow.
 
 ## Included files
 
 - `index.html` — FLUX interface
 - `config.js` — Worker URL setting
+- `.github/workflows/pages.yml` — automatic GitHub Pages deployment workflow
 - `worker/index.js` — allowlisted fetch Worker
-- `worker/wrangler.toml` — Wrangler deployment settings
+- `worker/wrangler.toml` — Worker deployment settings
 
-## 1. Deploy the Worker
+## 1. Turn on GitHub Pages
 
-1. Create a Cloudflare account and open **Workers & Pages**.
-2. Create a Worker named `flux-proxy-worker`.
-3. Paste the contents of `worker/index.js` into the Worker editor, or deploy from the `worker` folder using Wrangler.
-4. Make sure the Worker variable `ALLOWED_HOSTS` contains the public domains you intend to allow. The starter list is `example.com,wikipedia.org,developer.mozilla.org,google.com`. Comma-separate additional domains. A rule for `example.com` also permits its subdomains.
-5. Deploy the Worker and copy its HTTPS `workers.dev` URL.
+The Pages deployment workflow is already in the repository.
 
-Optional CLI deployment from inside the `worker` folder:
+1. Open this repository's **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Open the **Actions** tab and select **Publish FLUX to GitHub Pages**.
+4. Choose **Run workflow** on branch `main` if it did not run successfully after Pages was enabled.
 
-```bash
-npm install --global wrangler
-npx wrangler login
-npx wrangler deploy
-```
+The workflow publishes `index.html` and `config.js` automatically whenever you push to `main`. GitHub Pages is available for public repositories on GitHub Free.
 
-## 2. Connect FLUX to the Worker
+## 2. Deploy the Worker with Cloudflare
+
+You can connect the repository to Cloudflare so future pushes deploy the Worker automatically.
+
+1. Sign in to Cloudflare and open **Workers & Pages**.
+2. Choose **Create application → GitHub** and authorize Cloudflare's GitHub access when asked.
+3. Select this repository and branch `main`.
+4. Set the Worker name to `flux-proxy-worker` (it must match `name` in `worker/wrangler.toml`).
+5. Set the **Root directory** to `worker`.
+6. Leave **Build command** blank. Use the default deploy command `npx wrangler deploy`.
+7. Select **Save and Deploy**.
+
+Cloudflare should create a `workers.dev` URL after the first deployment. The Worker only serves domains listed in `ALLOWED_HOSTS`.
+
+### Allowed domains
+
+The initial list in `worker/wrangler.toml` is:
+
+`example.com,wikipedia.org,developer.mozilla.org,google.com`
+
+To add a public domain, edit `ALLOWED_HOSTS` in `worker/wrangler.toml` and commit the change. A rule for `example.com` also permits its subdomains. Keep this allowlist enabled. Never add private, local-network, or sensitive internal domains.
+
+## 3. Connect the site to the Worker
 
 1. Open `config.js`.
-2. Put your Worker HTTPS URL in the `workerUrl` value. For example:
+2. Replace the empty `workerUrl` value with your Cloudflare Worker HTTPS URL. For example:
 
 ```js
 window.FLUX_CONFIG = {
@@ -36,21 +54,10 @@ window.FLUX_CONFIG = {
 };
 ```
 
-3. Commit the change.
+3. Commit the change. GitHub Pages will publish the update automatically.
 
-You can also paste the Worker URL into the **Worker Endpoint** field on the FLUX home page.
-
-## 3. Publish with GitHub Pages
-
-1. Open this repository's **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select branch `main` and folder `/ (root)`, then save.
-4. Open the Pages URL GitHub provides.
-
-## Test
-
-Try `https://example.com/`, `https://www.wikipedia.org/`, or `https://developer.mozilla.org/`.
+You can alternatively paste the Worker URL into the **Worker Endpoint** field on the FLUX home page for the current browser session.
 
 ## Important limitations and safety
 
-This is a starter browser-like proxy, not a full browser. Some sites will not load or may appear incomplete because they require login cookies, POST forms, complex JavaScript/browser APIs, WebSockets, or resources that the proxy does not rewrite. Search may also be blocked by the target site. The starter Worker only supports GET and deliberately enforces a domain allowlist; it is not an unrestricted public proxy. Do not add private, local-network, or sensitive internal domains. Do not use it to evade school, workplace, or other network rules, and follow the websites' terms.
+This is a basic browser-style project, not a full replacement for Chrome. Some websites will not load or may appear incomplete because they require logins, cookies, POST forms, complex JavaScript/browser APIs, WebSockets, or resources that the proxy does not rewrite. The Worker supports GET requests only and deliberately enforces a domain allowlist; it is not an unrestricted public proxy. Use it only for sites you are allowed to access, and follow the websites' terms and your network's rules.
