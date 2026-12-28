@@ -1,0 +1,8 @@
+name = "flux-proxy-worker"
+main = "index.js"
+compatibility_date = "2026-12-28"
+
+[vars]
+# Comma-separated domain allowlist. Subdomains are included automatically.
+# Add only public domains you trust and are permitted to access.
+ALLOWED_HOSTS = "example.com,wikipedia.org,developer.mozilla.org,google.com"
